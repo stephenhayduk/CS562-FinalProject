@@ -8,17 +8,66 @@ def main():
     file (e.g. _generated.py) and then run.
     """
 
-    select = ""
-    groupingVariables = ""
-    havingVariable = ""
-    groupingAttributes = ""
-    fVector = ""
+    s = ""
+    n = ""
+    sigma = ""
+    v = ""
+    f = ""
+    g = ""
+    input_file = ""
 
+    #Start by getting filename or input variables from user
+    input_file = input("Enter the name of the desired file or enter ManualInput if you want to type your inputs")
 
-    body = """
-    for row in cur:
-        if row['quant'] > 10:
-            _global.append(row)
+    if (input_file == ""):
+        raise ValueError("Error: must enter some sort of input")
+    elif (input_file == "ManualInput"):
+        s = input("Type all select attributes comma separated")
+        n = input("Type all grouping variables comma separated")
+        sigma = input("Type all having variables comma separated")
+        v = input("Type all groupingAttributes comma separated")
+        f = input("Type all aggregates comma separated")
+        g = input("Type all operators comma separated")
+    else:
+        with open(input_file, "r") as file:
+            counter = 0
+            line = file.readline(counter)
+            while(line != ""):
+                line = file.readline(counter)
+                if (line == "SELECT ATTRIBUTES(S):"):
+                    counter += 1
+                    s = file.readline(counter)
+                    counter += 1
+                elif (line == "NUMBER OF GROUPING VARIABLES(n):"):
+                    counter += 1
+                    n = file.readline(counter)
+                    counter += 1
+                elif (line == "GROUPING ATTRIBUTES(V):"):
+                    counter += 1
+                    v = file.readline(counter)
+                    counter += 1
+                elif (line == "F-VECT([F]):"):
+                    counter += 1
+                    f = file.readline(counter)
+                    counter += 1
+                elif (line == "SELECT CONDITION-VECT([σ])"):
+                    counter += 1
+                    sigma = file.readline(counter)
+                    counter += 1
+                elif (line == "HAVING CONDITION(G):"):
+                    counter += 1
+                    g = file.readline(counter)
+                    counter += 1
+                else:
+                    sigma = sigma + ', ' + file.readline(counter)
+    
+    if (n == 0):
+        body = Query(s, v, f, sigma, g)
+    else:
+        body = mfQuery(s, n, v, f, sigma, g)
+
+    body = f"""
+    {body}
     """
 
     # Note: The f allows formatting with variables.
