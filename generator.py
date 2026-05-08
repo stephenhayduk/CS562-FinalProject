@@ -1,5 +1,145 @@
 import subprocess
 
+def mfQuery(S, n, V, F, sigma, G):
+    return f"""
+
+    # Phi Expression: 
+    # 1. S - projected columns / expressions 
+        # cust, count_1_quant, sum_2_quant, max_3_quant 
+
+    # 2. n - number of grouping variables 
+        # 3 
+    
+    # 3. V - grouping attributes 
+        # cust 
+    
+    # 4. F-VECT - vector of aggregate functions 
+        # count_1_quant, sum_2_quant, max_3_quant 
+    
+    # 5. PRED-LIST - list of predicates for grouping var's 
+        # 1.state = 'NY'; 2.state = 'NJ'; 3.state = 'CT' 
+    
+    # 6. HAVING 
+        # NONE 
+
+    mf_struct = {{}}
+
+        # scan 0
+        for row in cur:
+            key = tuple(row[attribute] for attribute in V)
+            if key not in mf_struct:
+                # mf_struct[key] = {{
+                #     'cust': key,
+                #     'sum_1_quant': 0,
+                #     'sum_2_quant': 0
+                # }}
+
+                mf_struct[key] = {{attribute: row[attribute] for attribute in V}}
+                
+                for aggregate in F:
+                    split_aggregate = aggregate.split("_")
+                    agg_function = split_aggregate[0]
+                    agg_number = split_aggregate[1]
+                    agg_attribute = split_aggregate[2]
+                    
+                    if agg_function == "sum":
+                        value[aggregate] = 0
+                    elif agg_function == "count":
+                        value[aggregate] = 0
+                    elif agg_function == "avg":
+                        value[aggregate] = {{'sum': 0, 'count': 0, 'avg': 0}}
+                    elif agg_function == "min":
+                        value[aggregate] = float("inf")
+                    elif agg_function == "max":
+                        value[aggregate] = float("-inf")
+                
+                mf_struct[key] = value
+
+        # scan 1 --> scan n + 1
+        for i in range(1, n + 1):
+            # cur.execute("SELECT * FROM sales")
+            # for row in cur:
+            #     key = row['cust']
+            #     if row['state'] == 'NY':
+            #         mf_struct[key]['sum_2_quant'] += row['quant']
+
+            # cur.execute("SELECT * FROM sales")
+            # for row in cur:
+            #     key = row['cust']
+            #     if row['state'] == 'NJ':
+            #         mf_struct[key]['sum_2_quant'] += row['quant']
+
+            cur.execute("SELECT * FROM sales")
+            predicate = sigma[i]
+            split_predicate = predicate.split(" ")
+            half_predicate = split_predicate[0]
+            split_half_predicate = half_predicate.split(".")
+            pred_attribute = split_half_predicate[1]
+            pred_condition = split_predicate[2]
+            
+            for row in cur:
+                key = tuple(row[attribute] for attribute in V)
+                
+                if row[pred_attribute] == pred_condition:
+                    for aggregate in F:
+                        split_aggregate = aggregate.split("_")
+                        agg_function = split_aggregate[0]
+                        agg_number = int(split_aggregate[1])
+                        agg_attribute = split_aggregate[2]
+                        
+                        if agg_number == i:
+                            if agg_function == "sum":
+                                mf_struct[key][aggregate] += int(row[agg_attribute])
+                            elif agg_function == "count":
+                                mf_struct[key][aggregate] += 1
+                            elif agg_function == "avg":
+                                orig_aggregate = mf_struct[key][aggregate]
+                                updated_sum = orig_aggregate['sum'] + int(row[agg_attribute])
+                                updated_count = orig_aggregate['count'] + 1
+                                mf_struct[key][aggregate] = {{'sum': updated_sum, 'count': updated_count, 'avg': updated_sum / updated_count}}
+                            elif agg_function == "min":
+                                orig_aggregate = mf_struct[key][aggregate]
+                                mf_struct[key][aggregate] = min(orig_aggregate, int(row[agg_attribute]))
+                            elif agg_function == "max":
+                                orig_aggregate = mf_struct[key][aggregate]
+                                mf_struct[key][aggregate] = max(orig_aggregate, int(row[agg_attribute]))
+
+        # Having condition
+
+        output = []
+
+        # Store G in a string, then replace all of the hard coded values with the actual values from the function
+        if G:
+            condition = G
+
+            for aggregate in F:
+                split_aggregate = aggregate.split("_")
+                agg_function = split_aggregate[0]
+                agg_number = int(split_aggregate[1])
+                agg_attribute = split_aggregate[2]
+
+                if agg_function == "sum":
+                    condition = condition.replace(aggregate, f'value["{aggregate}"]')
+                elif agg_function == "count":
+                    condition = condition.replace(aggregate, f'value["{aggregate}"]')
+                elif agg_function == "avg":
+                    condition = condition.replace(aggregate, f'value["{aggregate}"]["avg"]')
+                elif agg_function == "min":
+                    condition = condition.replace(aggregate, f'value["{aggregate}"]')
+                elif agg_function == "max":
+                    condition = condition.replace(aggregate, f'value["{aggregate}"]')
+        else:
+            condition = None
+
+        if condition is None:
+            for key, value in mf_struct.items():
+                output.append(value)
+        else:
+            for key, value in mf_struct.items():
+                if eval(condition):
+                    output.append(value)
+                    
+    """
 
 def main():
     """
