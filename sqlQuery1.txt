@@ -1,0 +1,12 @@
+SELECT ATTRIBUTE(S):
+cust,sum_quant,avg_quant
+NUMBER OF GROUPING VARIABLES(N):
+0
+GROUPING ATTRIBUTES(V):
+cust
+F-VECT([F]):
+sum_quant,avg_quant
+SELECT CONDITION-VECT([C]):
+NONE
+HAVING CONDITION(G):
+avg_quant > 500

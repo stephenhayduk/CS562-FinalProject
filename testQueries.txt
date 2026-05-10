@@ -1,0 +1,126 @@
+sqlQuery1:
+
+SELECT
+    cust,
+    SUM(quant) AS sum_quant,
+    AVG(quant) AS avg_quant
+FROM sales
+GROUP BY cust
+HAVING AVG(quant) > 500;
+
+sqlQuery2:
+
+SELECT
+    cust,
+    state,
+    SUM(quant) AS sum_quant,
+    COUNT(quant) AS count_quant
+FROM sales
+WHERE state = 'NY'
+GROUP BY cust, state;
+
+sqlQuery3:
+
+SELECT
+    prod,
+    MAX(quant) AS max_quant,
+    MIN(quant) AS min_quant,
+    AVG(quant) AS avg_quant
+FROM sales
+WHERE state = 'NY' AND year = 2020
+GROUP BY prod
+HAVING MAX(quant) > 900;
+
+mfQuery1:
+
+WITH q1 AS (
+    SELECT
+        prod,
+        COUNT(quant) AS "1_count_quant"
+    FROM sales
+    WHERE state = 'NY'
+    GROUP BY prod
+),
+q2 AS (
+    SELECT
+        prod,
+        MAX(quant) AS "2_max_quant"
+    FROM sales
+    WHERE state = 'NJ'
+    GROUP BY prod
+)
+
+SELECT
+    q1.prod,
+    q1."1_count_quant",
+    q2."2_max_quant"
+
+FROM q1
+FULL OUTER JOIN q2
+ON q1.prod = q2.prod;
+
+mfQuery2:
+
+WITH q1 AS (
+    SELECT
+        prod,
+        COUNT(quant) AS "1_count_quant"
+    FROM sales
+    WHERE state = 'NY'
+    GROUP BY prod
+),
+q2 AS (
+    SELECT
+        prod,
+        MAX(quant) AS "2_max_quant"
+    FROM sales
+    WHERE state = 'NJ'
+    GROUP BY prod
+)
+
+SELECT
+    q1.prod,
+    q1."1_count_quant",
+    q2."2_max_quant"
+
+FROM q1
+FULL OUTER JOIN q2
+ON q1.prod = q2.prod
+
+WHERE q1."1_count_quant" > 250;
+
+mfQuery3:
+
+WITH q1 AS (
+    SELECT
+        cust,
+        state,
+        SUM(quant) AS "1_sum_quant"
+    FROM sales
+    WHERE year = 2020 AND state = 'NY'
+    GROUP BY cust, state
+),
+q2 AS (
+    SELECT
+        cust,
+        state,
+        AVG(quant) AS "2_avg_quant"
+    FROM sales
+    WHERE year = 2021
+    GROUP BY cust, state
+)
+
+SELECT
+    q1.cust,
+    q1.state,
+    q1."1_sum_quant",
+    q2."2_avg_quant"
+
+FROM q1
+FULL OUTER JOIN q2
+ON q1.cust = q2.cust
+AND q1.state = q2.state
+
+WHERE
+    q1."1_sum_quant" > 500
+    OR q2."2_avg_quant" > 300;
