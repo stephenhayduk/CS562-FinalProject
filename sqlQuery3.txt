@@ -1,0 +1,12 @@
+SELECT ATTRIBUTE(S):
+prod,max_quant,min_quant,avg_quant
+NUMBER OF GROUPING VARIABLES(N):
+0
+GROUPING ATTRIBUTES(V):
+prod
+F-VECT([F]):
+max_quant,min_quant,avg_quant
+SELECT CONDITION-VECT([C]):
+state = 'NY' and year = 2020
+HAVING CONDITION(G):
+max_quant > 900

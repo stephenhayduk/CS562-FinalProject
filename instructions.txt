@@ -1,0 +1,14 @@
+Step 1:
+Download the required modules found in requirements.txt (if not already downloaded):
+	- python -m pip install -r requirements.txt (run this command)
+
+Step 2:
+Create an input file or come up with the manual phi operands you want to enter
+
+Step 3:
+Run generator.py, either specify file name or enter in "ManualInput" and then type all your phi operands manually
+	- python generator.py
+	  Enter the name of the desired file or enter ManualInput if you want to type your inputs:
+
+Step 4:
+The code should execute, and the corresponding query output should be printed

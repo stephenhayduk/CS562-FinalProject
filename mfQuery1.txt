@@ -1,0 +1,13 @@
+SELECT ATTRIBUTE(S):
+prod,1_count_quant,2_max_quant
+NUMBER OF GROUPING VARIABLES(N):
+2
+GROUPING ATTRIBUTES(V):
+prod
+F-VECT([F]):
+1_count_quant,2_max_quant
+SELECT CONDITION-VECT([C]):
+1.state = 'NY'
+2.state = 'NJ'
+HAVING CONDITION(G):
+NONE
